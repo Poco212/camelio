@@ -13,7 +13,7 @@
 | ------------------------- | --------------------- |----------------- |
 |  zsh                      | sultan fajar ramadhan |                  |
 |  sshd                     | achmad baihaqi        |                  |
-|  pacman                   | achmad baihaqi        |                  |
+|  pacman                   | al muhdil karim        |                  |
 |  firewalld                 | achmad baihaqi        |                  |
 
 ### desktop
