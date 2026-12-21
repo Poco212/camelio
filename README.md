@@ -12,9 +12,9 @@
 | package                   |  Maintainer       | contributor      |
 | ------------------------- |------------------ |----------------- |
 |  zsh                      |                   |                  |
-|  sshd                     |                   |                  |
+|  sshd                     | achmad baihaqi    |                  |
 |  pacman                   |                   |                  |
-|  firewalld                 |                   |                  |
+|  firewalld                | achmad baihaqi    |                  |
 
 ### desktop
 | package                   |  Maintainer           | contributor      |
