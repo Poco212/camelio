@@ -1,0 +1,25 @@
+name: Systems Runers Cleansing
+
+on:
+  # Bisa dijalankan manual lewat tombol di GitHub
+  workflow_dispatch:
+  # Opsional: otomatis jalan setiap hari Minggu jam 00:00 UTC
+  schedule:
+    - cron: '0 0 * * 0'
+
+permissions:
+  actions: write
+
+jobs:
+  delete-runs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old workflow runs
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          # Ubah ke 0 jika ingin menghapus SEMUA riwayat (kecuali run yang sedang berjalan)
+          retain_days: 0
+          # Jumlah minimal run yang disisakan per workflow (ubah ke 0 jika ingin bersih total)
+          keep_minimum_runs: 0
