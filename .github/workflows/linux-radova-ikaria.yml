@@ -1,0 +1,128 @@
+name: Build Linux Kernel Radova Ikaria
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+      options: --user root
+
+    steps:
+      - name: Reclaim runner disk space
+        run: |
+          # Remove pre-installed SDKs and toolchains to ensure sufficient workspace for kernel compilation
+          rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android || true
+
+      - name: Update system and install build dependencies
+        run: |
+          # Synchronize package databases and upgrade base system
+          pacman -Syu --noconfirm
+
+          # Install required toolchain, GitHub CLI, compression utilities, and kernel build dependencies
+          pacman -S --noconfirm git github-cli bc cpio gettext initramfs libelf pahole perl python tar xz zstd schedtool
+
+      - name: Provision unprivileged build user
+        run: |
+          # Create dedicated non-root user as required by Arch Linux's makepkg
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+      - name: Clone Linux-TKG and configure kernel profile
+        run: |
+          su - builder -c "
+            # Perform shallow clone of the upstream Linux-TKG repository
+            git clone --depth=1 https://github.com/Frogging-Family/linux-tkg.git
+
+            # Generate external build configuration for Linux Radova (BORE scheduler, Zen 1 target)
+            cat << 'EOF' > /home/builder/radova-ikaria.cfg
+          _distro=\"Arch\"
+          _custom_pkgbase=\"linux-radova-ikaria\"
+          _cpusched=\"bore\"
+          _processor_opt=\"generic\"
+          _timer_freq=\"500\"
+          _default_cpu_gov=\"schedutil\"
+          _glitched_base=\"false\"
+          _modprobeddb=\"false\"
+          _menucfg=\"false\"
+          _user_patches=\"false\"
+          _NUKR=\"true\"
+          EOF
+
+          # Apply CIS Benchmark kernel configuration fragment to disable legacy filesystems and attack surfaces
+          cat << 'EOF' > /home/builder/linux-tkg/security.myfrag
+          CONFIG_CRAMFS=n
+          CONFIG_VXFS_FS=n
+          CONFIG_JFFS2_FS=n
+          CONFIG_HFS_FS=n
+          CONFIG_HFSPLUS_FS=n
+          CONFIG_UDF_FS=n
+          CONFIG_IP_DCCP=n
+          CONFIG_IP_SCTP=n
+          CONFIG_RDS=n
+          CONFIG_TIPC=n
+          CONFIG_FIREWIRE=n
+          CONFIG_THUNDERBOLT=n
+          EOF
+          "
+
+      - name: Compile kernel packages
+        run: |
+          su - builder -c "
+            cd linux-tkg
+            # Execute unattended package build using default interactive prompts
+            yes '' | _EXT_CONFIG_PATH=/home/builder/radova-ikaria.cfg makepkg -s --noconfirm
+          "
+
+      - name: Merge Pacman repository database
+        id: pkg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ./repo ./archive
+
+          # Stage newly built artifacts separately for the immutable versioned archive
+          cp /home/builder/linux-tkg/*.pkg.tar.zst ./archive/
+
+          # Download existing assets from 'latest' release to preserve other kernel variants in the database
+          gh release download latest --dir ./repo --clobber || true
+
+          # Prune older builds of linux-radova from the rolling repository to prevent asset accumulation
+          rm -f ./repo/linux-radova-ikaria*.pkg.tar.zst
+
+          # Copy newly compiled linux-radova packages into the merged repository directory
+          cp ./archive/*.pkg.tar.zst ./repo/
+          cd ./repo
+
+          # Parse semantic version string from the compiled main kernel package artifact
+          PKG_FILE=$(ls linux-radova-ikaria-[0-9]*.pkg.tar.zst | grep -v headers | head -n 1)
+          PKG_VER=$(echo "$PKG_FILE" | sed -E 's/^linux-radova-ikaria-(.*)-(x86_64|any)\.pkg\.tar\.zst$/\1/')
+          echo "version=linux-radova-ikaria-v${PKG_VER}" >> "$GITHUB_OUTPUT"
+
+          # Regenerate unified Pacman repository index containing all kernel variants present in ./repo
+          rm -f invictus-kernel.db* invictus-kernel.files*
+          repo-add invictus-kernel.db.tar.gz *.pkg.tar.zst
+          rm -f invictus-kernel.db invictus-kernel.files
+          cp invictus-kernel.db.tar.gz invictus-kernel.db
+          cp invictus-kernel.files.tar.gz invictus-kernel.files
+
+      - name: Publish immutable versioned release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.pkg.outputs.version }}
+          name: Linux Radova Kernel ${{ steps.pkg.outputs.version }}
+          files: ./archive/*
+          make_latest: "false"
+
+      - name: Update unified rolling 'latest' release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Radova Kernel Latest
+          files: ./repo/*
+          make_latest: "true"
