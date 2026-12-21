@@ -5,7 +5,7 @@
 
 ### kernel
  | package             |  maintainer      |  contributor      |
- | ------------------- | ---------------- | ------------------|
+ | ------------------- | ---------------- | ----------------- |
  | Linux Radova Ikaria | al muhdil karim  |                   |
 
 ### based
@@ -14,15 +14,16 @@
 |  zsh                      |                   |                  |
 |  sshd                     |                   |                  |
 |  pacman                   |                   |                  |
-|  firewalld                |                   |                  |
+|  firewalld                 |                   |                  |
 
 ### desktop
-| package                   |  Maintainer       | contributor      |
-| ------------------------- |------------------ |----------------- |
-|  noctalia                 |                   |                  |
-|  niri                     |                   |                  |
-|  noctalia greeter         |                   |                  |
-|  plymouth                 |                   |                  |
-|  luciole                  |                   |                  |
-|  fast-fetch               |                   |                  |
-|  qogir                    |                   |                  |
+| package                   |  Maintainer           | contributor      |
+| ------------------------- |---------------------- |----------------- |
+|  noctalia                 |                       |                  |
+|  niri                     |                       |                  |
+|  noctalia greeter         |                       |                  |
+|  plymouth                 | sultan fajar ramadhan |                  |
+|  luciole                  |                       |                  |
+|  fast-fetch               |                       |                  |
+|  qogir                    |                       |                  |
+|  radova package manager   | sultan fajar ramadhan |                  |
