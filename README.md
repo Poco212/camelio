@@ -4,9 +4,9 @@
 ## Ikaria
 
 ### kernel
- | package      |  maintainer      |  contributor      |
- | ------------ | ---------------- | ------------------|
- | linux Radova | al muhdil karim  |                   |
+ | package             |  maintainer      |  contributor      |
+ | ------------------- | ---------------- | ------------------|
+ | Linux Radova Ikaria | al muhdil karim  |                   |
 
 ### based
 | package                   |  Maintainer       | contributor      |
