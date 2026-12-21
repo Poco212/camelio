@@ -19,7 +19,7 @@ path = [
   "*.hook",
   "*.conf",
   "*.sh",
-  "arch-release",
+  "radova-release",
   "*.svg",
   "*.png",
   "crypttab",
