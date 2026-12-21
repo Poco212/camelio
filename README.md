@@ -9,21 +9,21 @@
  | Linux Radova Ikaria | al muhdil karim  |                   |
 
 ### based
-| package                   |  Maintainer       | contributor      |
-| ------------------------- |------------------ |----------------- |
-|  zsh                      |                   |                  |
-|  sshd                     | achmad baihaqi    |                  |
-|  pacman                   |                   |                  |
-|  firewalld                | achmad baihaqi    |                  |
+| package                   |  Maintainer           | contributor      |
+| ------------------------- | --------------------- |----------------- |
+|  zsh                      | sultan fajar ramadhan |                  |
+|  sshd                     | achmad baihaqi        |                  |
+|  pacman                   | achmad baihaqi        |                  |
+|  firewalld                 | achmad baihaqi        |                  |
 
 ### desktop
 | package                   |  Maintainer           | contributor      |
 | ------------------------- |---------------------- |----------------- |
-|  noctalia                 |muhammad haydar        |                  |
+|  noctalia                 | muhammad haydar       |                  |
 |  niri                     |                       |                  |
-|  noctalia greeter         |muhammad haydar        |                  |
+|  noctalia greeter         | muhammad haydar       |                  |
 |  plymouth                 | sultan fajar ramadhan |                  |
-|  luciole                  |                       |                  |
-|  fast-fetch               |muhammad haydar        |                  |
-|  qogir                    |muhammad haydar        |                  |
+|  luciole                  | sultan fajar ramadhan |                  |
+|  fast-fetch               | muhammad haydar       |                  |
+|  qogir                    | muhammad haydar       |                  |
 |  radova package manager   | sultan fajar ramadhan |                  |
