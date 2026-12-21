@@ -3,12 +3,12 @@
 
 ## Ikaria
 
-## kernel
+### kernel
  | package      |  maintainer      |  contributor      |
  | ------------ | ---------------- | ------------------|
  | linux Radova | al muhdil karim  |                   |
 
-## based
+### based
 | package                   |  Maintainer       | contributor      |
 | ------------------------- |------------------ |----------------- |
 |  zsh                      |                   |                  |
@@ -16,7 +16,7 @@
 |  pacman                   |                   |                  |
 |  firewalld                |                   |                  |
 
-## desktop
+### desktop
 | package                   |  Maintainer       | contributor      |
 | ------------------------- |------------------ |----------------- |
 |  noctalia                 |                   |                  |
