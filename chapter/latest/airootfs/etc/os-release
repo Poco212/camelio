@@ -1,0 +1,11 @@
+NAME="Radova"
+PRETTY_NAME="Radova"
+ID=radova
+BUILD_ID=rolling
+ANSI_COLOR="38;2;23;147;209"
+HOME_URL="https://radova.org/"
+DOCUMENTATION_URL="https://radova.org/"
+SUPPORT_URL="https://radova.org/support/"
+BUG_REPORT_URL="https://radova.org/issues/"
+PRIVACY_POLICY_URL="https://radova.org/privacy/"
+LOGO=radova-logo

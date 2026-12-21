@@ -1,0 +1,9 @@
+# mkinitcpio preset file for the 'linux-lts' package
+#
+ALL_config="/etc/mkinitcpio.conf.d/linux-lts.conf"
+ALL_kver="/boot/vmlinuz-linux-lts"
+ALL_kerneldest="/boot/vmlinuz-linux-lts"
+
+PRESETS=('default')
+
+default_image="/boot/initramfs-linux-lts.img"

@@ -1,0 +1,16 @@
+[theme]
+source = "custom"
+custom_palette = "Radova"
+
+[backdrop]
+enabled = true
+blur_intensity = 0.5
+tint_intensity = 0.0
+
+[wallpaper]
+enabled = true
+directory = "/usr/share/wallpapers/"
+
+directory_light = "/usr/share/wallpapers/light"
+directory_dark = "/usr/share/wallpapers/dark"
+

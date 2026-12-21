@@ -1,0 +1,90 @@
+[shell]
+font_family = "Inter"
+corner_radius_scale = 1.15
+polkit_agent = true
+
+button_borders = true
+input_borders = true
+popup_borders = true
+card_borders = true
+
+show_close_buttons = true
+popup_shadows = true
+
+app_icon_color = "primary"
+circular_avatar = false
+
+time_format = "{:%H:%M}"
+date_format = "%A, %d %B %Y"
+
+[shell.animation]
+enabled = true
+speed = 1.0
+
+[shell.shadow]
+direction = "down"
+alpha = 0.38
+
+[shell.panel]
+transparency_mode = "glass"
+borders = true
+border_color = "outline_variant"
+border_width = 1.0
+shadow = true
+
+list_item_background = true
+wallpaper_show_names = true
+
+floating_layer = "overlay"
+floating_offset = 10
+
+launcher_placement = "floating"
+launcher_position = "center"
+
+clipboard_placement = "floating"
+clipboard_position = "center"
+
+control_center_placement = "floating"
+control_center_position = "top_right"
+
+wallpaper_placement = "floating"
+wallpaper_position = "center"
+
+session_placement = "floating"
+session_position = "center"
+
+polkit_placement = "floating"
+polkit_position = "center"
+
+open_near_click_control_center = true
+open_near_click_launcher = false
+open_near_click_clipboard = true
+open_near_click_wallpaper = true
+open_near_click_session = true
+
+[shell.launcher]
+colorize_icons = false
+layout = "full"
+width = 780
+search_position = "top"
+default_view = "pinned"
+
+categories = true
+category_icons_only = false
+show_navigation_labels = true
+show_settings_button = true
+show_session_button = true
+
+show_icons = true
+show_app_origin_indicator = true
+compact = false
+app_grid = false
+
+show_app_actions = false
+track_usage = true
+sort_by_usage = true
+ignore_mouse = false
+
+pinned = []
+provider_prefix = "/"
+auto_paste = "auto"

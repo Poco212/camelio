@@ -1,0 +1,21 @@
+hotkey-overlay {
+    skip-at-startup
+}
+
+layout {
+    gaps 0
+    default-column-width { proportion 1.0; }
+    border {
+        off
+    }
+    focus-ring {
+        off
+    }
+}
+
+window-rule {
+    open-maximized true
+    open-fullscreen true
+}
+
+spawn-at-startup "sh" "-c" "noctalia-greeter; niri msg action quit --skip-confirmation"

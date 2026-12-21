@@ -1,0 +1,140 @@
+[bar]
+order = ["main"]
+
+[bar.default]
+position = "top"
+enabled = true
+
+auto_hide = false
+auto_hide_delay_ms = 0
+smart_auto_hide = false
+show_on_workspace_switch = true
+reserve_space = true
+auto_hide_reserve_space = false
+
+layer = "top"
+thickness = 42
+scale = 1.0
+font_scale = 1.0
+font_weight = 500
+font_family = "Inter"
+
+background_opacity = 0.6
+compositor_blur = true
+
+border = "outline_variant"
+border_width = 0.0
+shadow = false
+contact_shadow = false
+panel_overlap = 0
+
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+
+concave_edge_corners = false
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+
+padding = 8
+widget_spacing = 8
+
+hover_highlight = true
+show_tooltip = true
+
+capsule = true
+capsule_fill = "surface_container"
+capsule_opacity = 0.6
+capsule_border = "outline_variant"
+capsule_border_width = 1
+capsule_radius = 12
+capsule_padding = 10
+capsule_thickness = 0.78
+
+start = ["launcher", "workspaces", "active_window"]
+center = ["clock", ]
+end = [
+  "noctalia/screen_recorder:recorder",
+  "system_monitor",
+  "clipboard",
+  "notifications",
+  "network",
+  "bluetooth",
+  "volume",
+  "brightness",
+  "battery",
+  "settings",
+  "session"
+]
+
+[widget.launcher]
+custom_image = "/usr/share/icons/brand/louncher.png"
+custom_image_colorize = true
+
+[widget.session]
+color = "error"
+
+[widget.clock]
+format = "%Y-%m-%d  %H:%M"
+capsule = false
+
+[widget.battery]
+type = "battery"
+device = "auto"
+show_label = true
+label_content = "percent"
+icon_color = "primary"
+color = "on_surface" 
+warning_color = "error"
+
+[widget.network]
+type = "network"
+show_glyph = true
+show_label = true
+peek = true
+icon_color = "primary"
+color = "#E2E8F0"      
+
+[widget.bluetooth]
+type = "bluetooth"
+show_glyph = true
+show_label = true
+hide_when_no_connected_device = true
+icon_color = "#818CF8"  
+color = "#E2E8F0"
+
+[widget.brightness]
+type = "brightness"
+show_glyph = true
+show_label = true
+icon_color = "tertiary" 
+color = "on_surface"
+
+[widget.volume]
+type = "volume"
+device = "output"
+show_glyph = true
+show_label = true
+icon_color = "secondary" 
+color = "on_surface"
+mute_color = "#F87171"
+
+[widget.settings]
+type = "settings"
+glyph = "settings"
+icon_color = "primary"
+custom_label = ""
+
+[widget.notifications]
+type = "notifications"
+hide_when_no_unread = false
+icon_color = "primary"
+color = "#E2E8F0"
+
+[widget.clipboard]
+type = "clipboard"
+icon_color = "primary"
+color = "#E2E8F0"

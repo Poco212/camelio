@@ -1,0 +1,60 @@
+[dock]
+enabled = true
+colorize_icons = false
+
+position = "bottom"
+active_monitor_only = true
+
+icon_size = 46
+icon_shadow = false
+
+main_axis_padding = 16
+cross_axis_padding = 8
+item_spacing = 8
+
+background_opacity = 0.58
+compositor_blur = true
+
+border = "outline_variant"
+border_width = 1.0
+shadow = true
+
+radius = 20
+radius_top_left = 20
+radius_top_right = 20
+radius_bottom_left = 20
+radius_bottom_right = 20
+
+concave_edge_corners = false
+margin_ends = 0
+margin_edge = 8
+
+show_running = true
+auto_hide = true
+smart_auto_hide = true
+auto_hide_reveal_delay_ms = 250
+
+reserve_space = false
+layer = "top"
+
+active_scale = 1.0
+inactive_scale = 0.88
+magnification = true
+magnification_scale = 1.35
+
+active_opacity = 1.0
+inactive_opacity = 0.85
+icon_saturation = 1.0
+
+show_instance_count = true
+show_dots = false
+
+launcher_position = "start"
+launcher_icon = "grid-dots"
+#launcher_custom_image = "/usr/share/icons/brand/icon.png"
+launcher_custom_image_colorize = false
+
+pinned = [
+  "firefox",
+  "kitty"
+]

@@ -1,0 +1,48 @@
+name: Update Content Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work
+    paths:
+      - 'marker/**'
+  repository_dispatch:
+    types: [pages-release-updated]
+
+jobs:
+  dispatch:
+    if: github.event_name != 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate dispatch token for app host
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          permission-contents: write
+          owner: ${{ secrets.APPS_HOST }}
+          client-id: ${{ secrets.APPS_UNIQ }}
+          private-key: ${{ secrets.APPS_KEYS }}
+          repositories: ${{ secrets.APPS_REPO }}
+
+      - name: Send dispatch signal to app host
+        env:
+          host: ${{ secrets.APPS_HOST }}
+          apps: ${{ secrets.APPS_REPO }}
+        run: |
+          curl --fail --show-error --request POST \
+            --url "https://api.github.com/repos/${host}/${apps}/dispatches" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${{ steps.app-token.outputs.token }}" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --data '{"event_type":"pages-release-updater","client_payload":{"task_id":"${{ github.run_id }}", "node_repo":"${{ github.repository }}","sha":"${{ github.sha }}"}}'
+
+  handler:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Display Output Value
+        run: |
+          echo "task: ${{ github.event.client_payload.task }}"
+          echo "date: ${{ github.event.client_payload.date }}"
+          echo "stat: ${{ github.event.client_payload.stat }}"
