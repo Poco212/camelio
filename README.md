@@ -20,7 +20,7 @@
 | package                   |  Maintainer           | contributor      |
 | ------------------------- |---------------------- |----------------- |
 |  noctalia                 | muhammad haydar       |                  |
-|  niri                     |                       |                  |
+|  niri                     | sultan fajar ramadhan |                  |
 |  noctalia greeter         | muhammad haydar       |                  |
 |  plymouth                 | sultan fajar ramadhan |                  |
 |  luciole                  | sultan fajar ramadhan |                  |
