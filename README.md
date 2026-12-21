@@ -1,7 +1,7 @@
 # Camelio
 **Radova Linux Core System Repository**
 
-## Ikaria
+## IKARIA
 
 ### kernel
  | package             |  maintainer      |  contributor      |
