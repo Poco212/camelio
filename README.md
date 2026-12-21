@@ -19,11 +19,11 @@
 ### desktop
 | package                   |  Maintainer           | contributor      |
 | ------------------------- |---------------------- |----------------- |
-|  noctalia                 |                       |                  |
+|  noctalia                 |muhammad haydar        |                  |
 |  niri                     |                       |                  |
-|  noctalia greeter         |                       |                  |
+|  noctalia greeter         |muhammad haydar        |                  |
 |  plymouth                 | sultan fajar ramadhan |                  |
 |  luciole                  |                       |                  |
-|  fast-fetch               |                       |                  |
-|  qogir                    |                       |                  |
+|  fast-fetch               |muhammad haydar        |                  |
+|  qogir                    |muhammad haydar        |                  |
 |  radova package manager   | sultan fajar ramadhan |                  |
