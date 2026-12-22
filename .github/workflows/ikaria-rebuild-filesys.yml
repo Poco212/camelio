@@ -22,7 +22,7 @@ jobs:
       image: archlinux:base-devel
     env:
       GIT_USER: ${{ github.repository_owner }}
-      GIT_REPO: amanda
+      GIT_REPO: casteral
       GIT_BRAN: main
       REL_TAGS: ${{ inputs.REL_TAGS || 'ikaria' }}
       PKG_DIRS: packer/rebuild/filesystem
