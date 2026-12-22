@@ -66,5 +66,6 @@ test -s "${aide_pkg_newf}"
 
 mv "${aide_pkg_newf}" "${aide_pkg_file}"
 git -c core.pager=cat -C "${aide_work_dir}" diff -- PKGBUILD
-cp -f "$aide_work_dir/PKGBUILD"  "$base_work_dir"
+cp -f "$aide_work_dir/"*  "$base_work_dir"
+rm -f "$base_work_dir/PKGBUILD.src.tmp"
 rm -fr "$aide_work_dir" 
