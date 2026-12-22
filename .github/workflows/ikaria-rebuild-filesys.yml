@@ -97,7 +97,7 @@ jobs:
 
           pushd "$DB_WORK" >/dev/null
           PKG_BASENAME=$(basename "$PKG_FILE")
-          repo-add --verify --sign --key "$GPG_UNIQ" "$DBS_NAME" "$PKG_BASENAME"
+          repo-add --verify --sign --key "$GPG_KEYS" "$DBS_NAME" "$PKG_BASENAME"
           rm -f "$PKG_BASENAME" "${PKG_BASENAME}.sig"
           popd >/dev/null
 
