@@ -1,4 +1,4 @@
-name: Ikaria Rebuild AIDE/HIDS
+name: Ikaria Rebuild aide/hids
 
 on:
   push:
@@ -25,14 +25,14 @@ jobs:
       GIT_REPO: casteral
       GIT_BRAN: main
       REL_TAGS: ${{ inputs.REL_TAGS || 'ikaria' }}
-      PKG_DIRS: packer/rebuild/filesystem
+      PKG_DIRS: packer/rebuild/aide
       DBS_NAME: ikaria.db.tar.zst
 
     steps:
       - name: Checkout source repo
         uses: actions/checkout@v4
 
-      - name: Build filesystem package
+      - name: Build aide package
         run: |
           pacman-key --init
           pacman-key --populate archlinux
