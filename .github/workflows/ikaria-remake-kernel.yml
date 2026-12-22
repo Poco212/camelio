@@ -105,11 +105,11 @@ jobs:
           echo "version=linux-radova-ikaria-v${PKG_VER}" >> "$GITHUB_OUTPUT"
 
           # Regenerate unified Pacman repository index containing all kernel variants present in ./repo
-          rm -f invictus-kernel.db* invictus-kernel.files*
-          repo-add invictus-kernel.db.tar.gz *.pkg.tar.zst
-          rm -f invictus-kernel.db invictus-kernel.files
-          cp invictus-kernel.db.tar.gz invictus-kernel.db
-          cp invictus-kernel.files.tar.gz invictus-kernel.files
+          rm -f ikaria.db* ikaria.files*
+          repo-add ikaria.db.tar.gz *.pkg.tar.zst
+          rm -f ikaria.db ikaria.files
+          cp ikaria.db.tar.gz ikaria.db
+          cp ikaria.files.tar.gz ikaria.files
 
       - name: Publish immutable versioned release
         uses: softprops/action-gh-release@v2

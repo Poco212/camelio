@@ -1,0 +1,106 @@
+name: Rebuild Ikaria Filesystem
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rebuild/filesystem/**'
+  workflow_dispatch:
+    inputs:
+      REL_TAGS:
+        description: 'Tag Release'
+        required: false
+        default: 'ikaria'
+
+permissions:
+  contents: read
+
+jobs:
+  build-publish-db:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --user root
+    env:
+      GIT_USER: ${{ github.repository_owner }}
+      GIT_REPO: amanda
+      GIT_BRAN: main
+      REL_TAGS: ${{ inputs.REL_TAGS || 'ikaria' }}
+      PKG_DIRS: rebuild/filesystem
+      DBS_NAME: ikaria.db
+
+    steps:
+      - name: Checkout source repo
+        uses: actions/checkout@v4
+
+      - name: Build filesystem package
+        run: |
+          cd "$PKG_DIRS"
+          makepkg -sf --noconfirm
+
+      - name: Sign package
+        env:
+          GPG_KEYS: ${{ secrets.PGPG_KEYS }}
+          GPG_PASS: ${{ secrets.PGPG_PASS }}
+          GPG_UNIQ: ${{ secrets.PGPG_UNIQ }}
+        run: |
+          echo "$GPG_KEYS" | gpg --batch --import
+          PKG_FILE=$(ls -t "$PKG_DIRS"/*.pkg.tar.* | grep -v '\.sig$' | head -n1)
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "$GPG_PASS" \
+            --default-key "$GPG_UNIQ" \
+            --detach-sign --no-armor "$PKG_FILE"
+          echo "PKG_FILE=$PKG_FILE" >> "$GITHUB_ENV"
+          echo "SIG_FILE=${PKG_FILE}.sig" >> "$GITHUB_ENV"
+
+      - name: Upload package & signature to amanda Releases
+        env:
+          GH_TOKEN: ${{ secrets.REPO_KEYS }}
+        run: |
+          gh release view "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" >/dev/null 2>&1 || \
+            gh release create "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" \
+              --title "Radova Ikaria Packages ($REL_TAGS)" \
+              --notes "Automated pacman packages for ikaria"
+
+          gh release upload "$REL_TAGS" "$PKG_FILE" "$SIG_FILE" \
+            --repo "$GIT_USER/$GIT_REPO" \
+            --clobber
+
+      - name: Update ikaria.db only on amanda GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.REPO_KEYS }}
+          GPG_KEYS: ${{ secrets.PGPG_KEYS }}
+        run: |
+          set -euo pipefail
+          PAGES_DIR="$RUNNER_TEMP/amanda-pages"
+          DB_WORK="$RUNNER_TEMP/db-work"
+          rm -rf "$PAGES_DIR" "$DB_WORK"
+          mkdir -p "$PAGES_DIR/ikaria" "$DB_WORK"
+
+          git clone --branch "$GIT_BRAN" --depth 1 \
+            "https://x-access-token:${AMANDA_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "$PAGES_DIR"
+
+          mkdir -p "$PAGES_DIR/ikaria"
+          cp "$PAGES_DIR/ikaria"/ikaria.* "$DB_WORK/" 2>/dev/null || true
+          cp "$PKG_FILE" "$SIG_FILE" "$DB_WORK/"
+
+          pushd "$DB_WORK" >/dev/null
+          PKG_BASENAME=$(basename "$PKG_FILE")
+          repo-add --verify --sign --key "$GPG_KEYS" "$DBS_NAME" "$PKG_BASENAME"
+          rm -f "$PKG_BASENAME" "${PKG_BASENAME}.sig"
+          popd >/dev/null
+
+          rm -f "$PAGES_DIR/ikaria"/ikaria.*
+          cp "$DB_WORK"/ikaria.* "$PAGES_DIR/ikaria/"
+
+          cd "$PAGES_DIR"
+          git config user.name "almuhdilkarim"
+          git config user.email "null@yuros.org"
+          git add ikaria/
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan pada ikaria.db"
+          else
+            git commit -m "ci(ikaria): update db for ${PKG_BASENAME}"
+            git push origin "$GIT_BRAN"
+          fi

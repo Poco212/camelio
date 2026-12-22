@@ -1,6 +1,4 @@
-# Maintainer: David Runge <dvzrv@archlinux.org>
-# Maintainer: Sébastien Luttringer
-# Contributor: Tom Gundersen <teg@jklm.no>
+# Maintainer: Al Muhdil Karim <null@yuros.org>
 
 pkgname=filesystem
 pkgver=2025.10.12
