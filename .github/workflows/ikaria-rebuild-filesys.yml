@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'rebuild/filesystem/**'
+      - 'packer/rebuild/filesystem/**'
   workflow_dispatch:
     inputs:
       REL_TAGS:

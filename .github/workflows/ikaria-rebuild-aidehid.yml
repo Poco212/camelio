@@ -1,10 +1,10 @@
-name: Ikaria Rebuild aide/hids
+name: Ikaria Rebuild AIDE/HIDS
 
 on:
   push:
     branches: [main]
     paths:
-      - 'rebuild/aide/**'
+      - 'packer/rebuild/aide/**'
   workflow_dispatch:
     inputs:
       REL_TAGS:

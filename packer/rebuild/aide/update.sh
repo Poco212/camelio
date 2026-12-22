@@ -29,11 +29,12 @@ else
     sed -i '1i# Maintainer: Al Muhdil Karim <null@yuros.org>' "${aide_pkg_file}"
 fi
 
+
 cat <<'EOF' > "${aide_src_tmpf}"
 source=("https://github.com/aide/aide/releases/download/v$pkgver/aide-$pkgver.tar.gz"{,.asc} \
         "aide.conf"
-        "aide.service"
-        "aide.timer")
+        "aidecheck.service"
+        "aidecheck.timer")
 EOF
 
 awk -v repl_file="${aide_src_tmpf}" '
@@ -66,5 +67,6 @@ test -s "${aide_pkg_newf}"
 
 mv "${aide_pkg_newf}" "${aide_pkg_file}"
 git -c core.pager=cat -C "${aide_work_dir}" diff -- PKGBUILD
-cp -f "$aide_work_dir/PKGBUILD"  "$base_work_dir"
+cp -f "$aide_work_dir/"*  "$base_work_dir"
+rm -f "$base_work_dir/PKGBUILD.src.tmp"
 rm -fr "$aide_work_dir" 
