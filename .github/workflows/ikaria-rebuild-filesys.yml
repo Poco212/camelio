@@ -58,7 +58,7 @@ jobs:
           echo "PKG_FILE=$PKG_FILE" >> "$GITHUB_ENV"
           echo "SIG_FILE=${PKG_FILE}.sig" >> "$GITHUB_ENV"
 
-      - name: Upload package & signature to amanda Releases
+      - name: Upload package & signature to casteral Releases
         env:
           GH_TOKEN: ${{ secrets.REPO_KEYS }}
         run: |
@@ -71,19 +71,24 @@ jobs:
             --repo "$GIT_USER/$GIT_REPO" \
             --clobber
 
-      - name: Update ikaria.db only on amanda GitHub Pages
+      - name: Update ikaria.db only on casteral GitHub Pages
         env:
           GH_TOKEN: ${{ secrets.REPO_KEYS }}
           GPG_KEYS: ${{ secrets.PGPG_KEYS }}
         run: |
           set -euo pipefail
-          PAGES_DIR="$RUNNER_TEMP/amanda-pages"
-          DB_WORK="$RUNNER_TEMP/db-work"
-          rm -rf "$PAGES_DIR" "$DB_WORK"
-          mkdir -p "$PAGES_DIR/ikaria" "$DB_WORK"
+          PAGES_DIR="${RUNNER_TEMP}/casteral-pages"
+          DB_WORK="${RUNNER_TEMP}/db-work"
+
+          if [ -e "$PAGES_DIR" ]; then
+            chmod -R u+w "$PAGES_DIR" 2>/dev/null || true
+            rm -rf "$PAGES_DIR"
+          fi
+          rm -rf "$DB_WORK"
+          mkdir -p "$DB_WORK"
 
           git clone --branch "$GIT_BRAN" --depth 1 \
-            "https://x-access-token:${GH_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "https://x-access-token:${REPO_KEYS}@github.com/${GIT_USER}/${GIT_REPO}.git" \
             "$PAGES_DIR"
 
           mkdir -p "$PAGES_DIR/ikaria"
@@ -92,7 +97,7 @@ jobs:
 
           pushd "$DB_WORK" >/dev/null
           PKG_BASENAME=$(basename "$PKG_FILE")
-          repo-add --verify --sign --key "$GPG_KEYS" "$DBS_NAME" "$PKG_BASENAME"
+          repo-add --verify --sign --key "$GPG_UNIQ" "$DBS_NAME" "$PKG_BASENAME"
           rm -f "$PKG_BASENAME" "${PKG_BASENAME}.sig"
           popd >/dev/null
 
