@@ -26,7 +26,7 @@ jobs:
       GIT_BRAN: main
       REL_TAGS: ${{ inputs.REL_TAGS || 'ikaria' }}
       PKG_DIRS: packer/rebuild/filesystem
-      DBS_NAME: ikaria.db
+      DBS_NAME: ikaria.db.tar.zst
 
     steps:
       - name: Checkout source repo
