@@ -88,7 +88,7 @@ jobs:
           mkdir -p "$DB_WORK"
 
           git clone --branch "$GIT_BRAN" --depth 1 \
-            "https://x-access-token:${REPO_KEYS}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
             "$PAGES_DIR"
 
           mkdir -p "$PAGES_DIR/ikaria"
