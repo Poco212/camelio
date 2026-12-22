@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: archlinux:base-devel
-      options: --user root
     env:
       GIT_USER: ${{ github.repository_owner }}
       GIT_REPO: amanda
@@ -35,8 +34,14 @@ jobs:
 
       - name: Build filesystem package
         run: |
-          cd "$PKG_DIRS"
-          makepkg -sf --noconfirm
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm base-devel pacman-contrib git gnupg github-cli
+          useradd -m -G wheel builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su - builder -c "cd '$GITHUB_WORKSPACE/$PKG_DIRS' && makepkg -sf --noconfirm"
+
 
       - name: Sign package
         env:
