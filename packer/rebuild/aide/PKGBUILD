@@ -15,8 +15,8 @@ depends=("acl"
          "zlib")
 source=("https://github.com/aide/aide/releases/download/v$pkgver/aide-$pkgver.tar.gz"{,.asc} \
         "aide.conf"
-        "aide.service"
-        "aide.timer")
+        "aidecheck.service"
+        "aidecheck.timer")
 b2sums=('1e5493e17d5fee7b1dded9dca644f82c9fad8c817978e6533a55b3c812080180ba0b9322bca267e05acdcf03533d214ad8bf2e1e2b0538d15f1546c4cd0b6d07'
         'SKIP'
         '2e16baf306dcbe5d5207685391bb3e77b80a8caafaeafee3094228ee19671092afc042762523663a1d5155341a5d190c5e6c355d639e1a840efddf56047c05bc'
