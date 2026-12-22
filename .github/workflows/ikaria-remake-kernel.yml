@@ -82,47 +82,63 @@ jobs:
       - name: Merge Pacman repository database
         id: pkg
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.REPO_KEYS }}
+          GIT_USER: ${{ github.repository_owner }}
+          GIT_REPO: casteral
+          GIT_BRAN: main
+          REL_TAGS: ikaria
+          DBS_NAME: ikaria.db.tar.zst
         run: |
-          mkdir -p ./repo ./archive
+          set -euo pipefail
+          PAGES_DIR="${RUNNER_TEMP}/casteral-pages"
+          DB_WORK="${RUNNER_TEMP}/db-work"
+
+          rm -rf ./repo ./archive "$PAGES_DIR" "$DB_WORK"
+          mkdir -p ./repo ./archive "$DB_WORK"
 
           # Stage newly built artifacts separately for the immutable versioned archive
           cp /home/builder/linux-tkg/*.pkg.tar.zst ./archive/
 
-          # Download existing assets from 'latest' release to preserve other kernel variants in the database
-          gh release download latest --dir ./repo --clobber || true
+          # Pull existing ikaria.* database artifacts from casteral (branch/ikaria)
+          git clone --branch "$GIT_BRAN" --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "$PAGES_DIR"
+          mkdir -p "$PAGES_DIR/ikaria"
+          cp "$PAGES_DIR/ikaria"/ikaria.* "$DB_WORK/" 2>/dev/null || true
 
-          # Prune older builds of linux-radova from the rolling repository to prevent asset accumulation
+          # Pull existing kernel assets from release tag on casteral to preserve other variants
+          gh release download "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" --dir ./repo --clobber || true
+
+          # Prune older builds of linux-radova-ikaria from the rolling repository
           rm -f ./repo/linux-radova-ikaria*.pkg.tar.zst
-
-          # Copy newly compiled linux-radova packages into the merged repository directory
           cp ./archive/*.pkg.tar.zst ./repo/
-          cd ./repo
 
           # Parse semantic version string from the compiled main kernel package artifact
-          PKG_FILE=$(ls linux-radova-ikaria-[0-9]*.pkg.tar.zst | grep -v headers | head -n 1)
+          PKG_FILE=$(basename "$(ls ./repo/linux-radova-ikaria-[0-9]*.pkg.tar.zst | grep -v headers | head -n 1)")
           PKG_VER=$(echo "$PKG_FILE" | sed -E 's/^linux-radova-ikaria-(.*)-(x86_64|any)\.pkg\.tar\.zst$/\1/')
           echo "version=linux-radova-ikaria-v${PKG_VER}" >> "$GITHUB_OUTPUT"
 
-          # Regenerate unified Pacman repository index containing all kernel variants present in ./repo
+          # Rebuild ikaria database in DB_WORK matching filesystem workflow naming
+          cp ./repo/*.pkg.tar.zst "$DB_WORK/"
+          pushd "$DB_WORK" >/dev/null
           rm -f ikaria.db* ikaria.files*
-          repo-add ikaria.db.tar.gz *.pkg.tar.zst
-          rm -f ikaria.db ikaria.files
-          cp ikaria.db.tar.gz ikaria.db
-          cp ikaria.files.tar.gz ikaria.files
+          repo-add "$DBS_NAME" ./*.pkg.tar.zst
+          rm -f ./*.pkg.tar.zst
+          test -f ikaria.files.tar.zst && cp ikaria.files.tar.zst ikaria.files
+          cp "$DBS_NAME" ikaria.db
+          popd >/dev/null
 
-      - name: Publish immutable versioned release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.pkg.outputs.version }}
-          name: Linux Radova Kernel ${{ steps.pkg.outputs.version }}
-          files: ./archive/*
-          make_latest: "false"
+          # Sync merged ikaria database artifacts back to casteral/ikaria
+          rm -f "$PAGES_DIR/ikaria"/ikaria.*
+          cp "$DB_WORK"/ikaria.* "$PAGES_DIR/ikaria/"
+          cp "$DB_WORK"/ikaria.* ./repo/
 
-      - name: Update unified rolling 'latest' release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Radova Kernel Latest
-          files: ./repo/*
-          make_latest: "true"
+          pushd "$PAGES_DIR" >/dev/null
+          git config user.name "almuhdilkarim"
+          git config user.email "null@yuros.org"
+          git add ikaria/
+          if ! git diff --cached --quiet; then
+            git commit -m "radova chapter ikaria: merge kernel db for ${PKG_FILE}"
+            git push origin "$GIT_BRAN"
+          fi
+          popd >/dev/null
