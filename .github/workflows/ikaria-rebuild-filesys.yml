@@ -111,6 +111,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan pada ikaria.db"
           else
-            git commit -m "ci(ikaria): update db for ${PKG_BASENAME}"
+            git commit -m "radova chapter ikaria: update db for ${PKG_BASENAME}"
             git push origin "$GIT_BRAN"
           fi
