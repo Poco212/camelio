@@ -64,7 +64,7 @@ jobs:
         run: |
           gh release view "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" >/dev/null 2>&1 || \
             gh release create "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" \
-              --title "Radova Ikaria Packages ($REL_TAGS)" \
+              --title "Ikaria Radova Packages" \
               --notes "Automated pacman packages for ikaria"
 
           gh release upload "$REL_TAGS" "$PKG_FILE" "$SIG_FILE" \
@@ -109,7 +109,7 @@ jobs:
           git config user.email "null@yuros.org"
           git add ikaria/
           if git diff --cached --quiet; then
-            echo "Tidak ada perubahan pada ikaria.db"
+            echo "Nothing change at ikaria.db"
           else
             git commit -m "radova chapter ikaria: update db for ${PKG_BASENAME}"
             git push origin "$GIT_BRAN"
