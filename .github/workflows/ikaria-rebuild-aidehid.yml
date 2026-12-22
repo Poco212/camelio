@@ -1,0 +1,116 @@
+name: Ikaria Rebuild AIDE/HIDS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rebuild/aide/**'
+  workflow_dispatch:
+    inputs:
+      REL_TAGS:
+        description: 'Tag Release'
+        required: false
+        default: 'ikaria'
+
+permissions:
+  contents: read
+
+jobs:
+  build-publish-db:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    env:
+      GIT_USER: ${{ github.repository_owner }}
+      GIT_REPO: casteral
+      GIT_BRAN: main
+      REL_TAGS: ${{ inputs.REL_TAGS || 'ikaria' }}
+      PKG_DIRS: packer/rebuild/filesystem
+      DBS_NAME: ikaria.db.tar.zst
+
+    steps:
+      - name: Checkout source repo
+        uses: actions/checkout@v4
+
+      - name: Build filesystem package
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm base-devel pacman-contrib git gnupg github-cli
+          useradd -m -G wheel builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su - builder -c "cd '$GITHUB_WORKSPACE/$PKG_DIRS' && makepkg -sf --noconfirm"
+
+
+      - name: Sign package
+        env:
+          GPG_KEYS: ${{ secrets.PGPG_KEYS }}
+          GPG_PASS: ${{ secrets.PGPG_PASS }}
+          GPG_UNIQ: ${{ secrets.PGPG_UNIQ }}
+        run: |
+          echo "$GPG_KEYS" | gpg --batch --import
+          PKG_FILE=$(ls -t "$PKG_DIRS"/*.pkg.tar.* | grep -v '\.sig$' | head -n1)
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "$GPG_PASS" \
+            --default-key "$GPG_UNIQ" \
+            --detach-sign --no-armor "$PKG_FILE"
+          echo "PKG_FILE=$PKG_FILE" >> "$GITHUB_ENV"
+          echo "SIG_FILE=${PKG_FILE}.sig" >> "$GITHUB_ENV"
+
+      - name: Upload package & signature to casteral Releases
+        env:
+          GH_TOKEN: ${{ secrets.REPO_KEYS }}
+        run: |
+          gh release view "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" >/dev/null 2>&1 || \
+            gh release create "$REL_TAGS" --repo "$GIT_USER/$GIT_REPO" \
+              --title "Ikaria Radova Packages" \
+              --notes "Automated pacman packages for ikaria"
+
+          gh release upload "$REL_TAGS" "$PKG_FILE" "$SIG_FILE" \
+            --repo "$GIT_USER/$GIT_REPO" \
+            --clobber
+
+      - name: Update ikaria.db only on casteral GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.REPO_KEYS }}
+          GPG_KEYS: ${{ secrets.PGPG_KEYS }}
+        run: |
+          set -euo pipefail
+          PAGES_DIR="${RUNNER_TEMP}/casteral-pages"
+          DB_WORK="${RUNNER_TEMP}/db-work"
+
+          if [ -e "$PAGES_DIR" ]; then
+            chmod -R u+w "$PAGES_DIR" 2>/dev/null || true
+            rm -rf "$PAGES_DIR"
+          fi
+          rm -rf "$DB_WORK"
+          mkdir -p "$DB_WORK"
+
+          git clone --branch "$GIT_BRAN" --depth 1 \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "$PAGES_DIR"
+
+          mkdir -p "$PAGES_DIR/ikaria"
+          cp "$PAGES_DIR/ikaria"/ikaria.* "$DB_WORK/" 2>/dev/null || true
+          cp "$PKG_FILE" "$SIG_FILE" "$DB_WORK/"
+
+          pushd "$DB_WORK" >/dev/null
+          PKG_BASENAME=$(basename "$PKG_FILE")
+          repo-add --verify --sign --key "$GPG_KEYS" "$DBS_NAME" "$PKG_BASENAME"
+          rm -f "$PKG_BASENAME" "${PKG_BASENAME}.sig"
+          popd >/dev/null
+
+          rm -f "$PAGES_DIR/ikaria"/ikaria.*
+          cp "$DB_WORK"/ikaria.* "$PAGES_DIR/ikaria/"
+
+          cd "$PAGES_DIR"
+          git config user.name "almuhdilkarim"
+          git config user.email "null@yuros.org"
+          git add ikaria/
+          if git diff --cached --quiet; then
+            echo "Nothing change at ikaria.db"
+          else
+            git commit -m "radova chapter ikaria: update db for ${PKG_BASENAME}"
+            git push origin "$GIT_BRAN"
+          fi

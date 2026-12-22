@@ -1,0 +1,9 @@
+[Unit]
+Description=Aide Secheduled Task Every day at 5AM
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+Unit=aide.service
+
+[Install]
+WantedBy=multi-user.target
