@@ -29,7 +29,7 @@ backup=(
 )
 source=(
   'LICENSE'
-  'arch-release'
+  'radova-release'
   'archlinux-logo.png'
   'archlinux-logo.svg'
   'archlinux-logo-text.svg'
@@ -171,7 +171,7 @@ package() {
 
   # associative array of target files, their source file, file mode, user and group ownership
   files=(
-    ["etc/arch-release"]="arch-release:644:0:0"
+    ["etc/radova-release"]="radova-release:644:0:0"
     ["etc/crypttab"]="crypttab:600:0:0"
     ["etc/fstab"]="fstab:644:0:0"
     ["etc/group"]="group:644:0:0"
@@ -195,7 +195,7 @@ package() {
     ["usr/lib/sysusers.d/arch.conf"]="sysusers:644:0:0"
     ["usr/lib/tmpfiles.d/arch.conf"]="tmpfiles:644:0:0"
     ["usr/lib/systemd/system-environment-generators/10-arch"]="env-generator:755:0:0"
-    ["usr/share/factory/etc/arch-release"]="arch-release:644:0:0"
+    ["usr/share/factory/etc/radova-release"]="radova-release:644:0:0"
     ["usr/share/factory/etc/crypttab"]="crypttab:600:0:0"
     ["usr/share/factory/etc/fstab"]="fstab:644:0:0"
     ["usr/share/factory/etc/group"]="group:644:0:0"

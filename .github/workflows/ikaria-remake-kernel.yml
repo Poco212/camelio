@@ -1,4 +1,4 @@
-name: Build Linux Kernel Radova Ikaria
+name: Ikaria Rebuild Kernel
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: Rebuild Ikaria Filesystem
+name: Ikaria Rebuild  Filesystem
 
 on:
   push:
@@ -83,7 +83,7 @@ jobs:
           mkdir -p "$PAGES_DIR/ikaria" "$DB_WORK"
 
           git clone --branch "$GIT_BRAN" --depth 1 \
-            "https://x-access-token:${AMANDA_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GIT_USER}/${GIT_REPO}.git" \
             "$PAGES_DIR"
 
           mkdir -p "$PAGES_DIR/ikaria"
