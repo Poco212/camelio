@@ -741,7 +741,8 @@ install_lotim_loca () {
                 printf "  \033[2m/\033[0m%s \033[2m(press '/' to edit, 'c' to clear)\033[0m\n" "$search"
             fi
             echo
-            echo "  Use ↑/↓ or j/k to navigate | '/' to search | ENTER to select | ESC to cancel"
+            echo "  Use ↑/↓"
+            echo "  Use '/' to search"
         fi
 
         IFS= read -rsn1 key || true
