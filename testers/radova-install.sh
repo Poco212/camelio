@@ -458,173 +458,203 @@ clear
 
 
 install_lotim_time () {
-clear
-install_show_header
-echo " Step 7"
-echo
-echo " Select your region:"
-echo
-local regions=()
-local cities=()
-local region
-local city
-local selected=0
-local total
-local start=0
-local end
-local visible=12
-local key
-local i
-# Select region
-mapfile -t regions < <(
-    find /usr/share/zoneinfo \
-        -mindepth 1 -maxdepth 1 \
-        -type d \
-        ! -name posix \
-        ! -name right \
-        -printf '%f\n' | sort
-)
-total=${#regions[@]}
-printf '\033[s'
-while true; do
-    # Calculate visible menu range
-    if (( selected < start )); then
-        start=$selected
-    elif (( selected >= start + visible )); then
-        start=$((selected - visible + 1))
-    fi
-    end=$((start + visible))
-    if (( end > total )); then
-        end=$total
-    fi
-    # Display menu
-    printf '\033[u\033[J'
-    for ((i=start; i<end; i++)); do
-        region="${regions[i]}"
-        if (( i == selected )); then
-            printf "  \033[7m > %s \033[0m\n" "$region"
-        else
-            printf "    %s\n" "$region"
-        fi
-    done
-    echo
-    echo "  Use ↑/↓ to navigate"
-    echo "  ENTER to select | ESC to cancel"
-    # Read keyboard input
-    IFS= read -rsn1 key || true
-    case "$key" in
-        $'\x1b')
-            IFS= read -rsn2 -t 1 key || key=""
-            case "$key" in
-                "[A")
-                    if (( selected > 0 )); then
-                        selected=$((selected - 1))
+    _lotim_select_list() {
+        local -n _items=$1
+        local -n _out_var=$2
+        local filtered=()
+        local search=""
+        local search_mode=0
+        local item q
+        local selected=0
+        local total=0
+        local start=0
+        local end=0
+        local visible=12
+        local key seq
+        local i rendered
+
+        printf '\033[s'
+
+        while true; do
+            filtered=()
+            q="${search,,}"
+            for item in "${_items[@]}"; do
+                if [[ -z "$q" || "${item,,}" == *"$q"* ]]; then
+                    filtered+=("$item")
+                fi
+            done
+
+            total=${#filtered[@]}
+
+            if (( total == 0 )); then
+                selected=0
+                start=0
+                end=0
+            else
+                if (( selected < 0 )); then selected=0; fi
+                if (( selected >= total )); then selected=$((total - 1)); fi
+                if (( selected < start )); then
+                    start=$selected
+                elif (( selected >= start + visible )); then
+                    start=$((selected - visible + 1))
+                fi
+                end=$((start + visible))
+                if (( end > total )); then end=$total; fi
+            fi
+
+            printf '\033[u\033[J'
+
+            if (( total == 0 )); then
+                echo "    (No matching item)"
+                for ((i=1; i<visible; i++)); do echo; done
+            else
+                for ((i=start; i<end; i++)); do
+                    if (( i == selected )); then
+                        printf "  \033[7m > %s \033[0m\n" "${filtered[i]}"
+                    else
+                        printf "    %s\n" "${filtered[i]}"
                     fi
-                    ;;
-                "[B")
-                    if (( selected < total - 1 )); then
-                        selected=$((selected + 1))
-                    fi
-                    ;;
-                "")
-                    echo
-                    echo " Installation aborted."
-                    echo
-                    echo " Installer has been cancelled."
-                    return 1
-                    ;;
-            esac
-            ;;
-        "")
-            break
-            ;;
-    esac
-done
-region="${regions[selected]}"
-    # Select City
+                done
+                rendered=$((end - start))
+                for ((i=rendered; i<visible; i++)); do echo; done
+            fi
+
+            echo
+            if (( search_mode == 1 )); then
+                printf "  /%s_\n" "$search"
+                echo
+                echo "  [SEARCH] Type to filter | Backspace to delete | ENTER/ESC to finish"
+            else
+                if [[ -z "$search" ]]; then
+                    printf "  \033[2m/ Press '/' to search...\033[0m\n"
+                else
+                    printf "  \033[2m/\033[0m%s \033[2m(press '/' to edit, 'c' to clear)\033[0m\n" "$search"
+                fi
+                echo
+                echo "  Use ↑/↓ or j/k to navigate"
+                echo "  Use '/' to search"
+                echo "  ENTER to select | ESC to cancel"
+            fi
+
+            IFS= read -rsn1 key || true
+
+            if (( search_mode == 1 )); then
+                case "$key" in
+                    $'\x1b')
+                        IFS= read -rsn2 -t 0.1 seq || seq=""
+                        case "$seq" in
+                            "[A") if (( selected > 0 )); then ((selected--)); fi ;;
+                            "[B") if (( selected < total - 1 )); then ((selected++)); fi ;;
+                            "")   search_mode=0 ;;
+                        esac
+                        ;;
+                    "")
+                        search_mode=0
+                        ;;
+                    $'\x7f'|$'\b')
+                        if [[ -n "$search" ]]; then
+                            search="${search%?}"
+                            selected=0
+                            start=0
+                        fi
+                        ;;
+                    *)
+                        if [[ "$key" =~ ^[[:print:]]$ ]]; then
+                            search+="$key"
+                            selected=0
+                            start=0
+                        fi
+                        ;;
+                esac
+            else
+                case "$key" in
+                    $'\x1b')
+                        IFS= read -rsn2 -t 0.1 seq || seq=""
+                        case "$seq" in
+                            "[A") if (( selected > 0 )); then ((selected--)); fi ;;
+                            "[B") if (( selected < total - 1 )); then ((selected++)); fi ;;
+                            "")
+                                echo
+                                echo " Installation aborted."
+                                echo
+                                echo " Installer has been cancelled."
+                                return 1
+                                ;;
+                        esac
+                        ;;
+                    "j") if (( selected < total - 1 )); then ((selected++)); fi ;;
+                    "k") if (( selected > 0 )); then ((selected--)); fi ;;
+                    "/") search_mode=1 ;;
+                    "c")
+                        search=""
+                        selected=0
+                        start=0
+                        ;;
+                    "")
+                        if (( total > 0 )); then
+                            _out_var="${filtered[selected]}"
+                            return 0
+                        fi
+                        ;;
+                esac
+            fi
+        done
+    }
+
+    local regions=()
+    local cities=()
+    local region=""
+    local city=""
+
+    # 1. Select Region
     clear
-    install_show_header
-    echo " Step 6"
+    #install_show_header
+    echo " Step 7"
+    echo
+    echo " Select your region:"
+    echo
+
+    mapfile -t regions < <(
+        find /usr/share/zoneinfo \
+            -mindepth 1 -maxdepth 1 \
+            -type d \
+            ! -name posix \
+            ! -name right \
+            -printf '%f\n' | sort
+    )
+
+    _lotim_select_list regions region || return 1
+
+    # 2. Select City
+    clear
+    #install_show_header
+    echo " Step 7"
     echo
     echo " Region: $region"
     echo
     echo " Select your city:"
     echo
-selected=0
-start=0
-mapfile -t cities < <(
-    find "/usr/share/zoneinfo/$region" \
-        -mindepth 1 -maxdepth 1 \
-        -type f \
-        -printf '%f\n' | sort
-)
-total=${#cities[@]}
-if (( total == 0 )); then
-    echo
-    echo " No cities found in region '$region'!"
-    return 1
-fi
-printf '\033[s'
-while true; do
-    # Calculate visible menu range
-    if (( selected < start )); then
-        start=$selected
-    elif (( selected >= start + visible )); then
-        start=$((selected - visible + 1))
+
+    mapfile -t cities < <(
+        find "/usr/share/zoneinfo/$region" \
+            -mindepth 1 -maxdepth 1 \
+            -type f \
+            -printf '%f\n' | sort
+    )
+
+    if (( ${#cities[@]} == 0 )); then
+        echo
+        echo " No cities found in region '$region'!"
+        return 1
     fi
-    end=$((start + visible))
-    if (( end > total )); then
-        end=$total
-    fi
-    # Display menu
-    printf '\033[u\033[J'
-    for ((i=start; i<end; i++)); do
-        city="${cities[i]}"
-        if (( i == selected )); then
-            printf "  \033[7m > %s \033[0m\n" "$city"
-        else
-            printf "    %s\n" "$city"
-        fi
-    done
-    echo
-    echo "  Use ↑/↓ to navigate"
-    echo "  ENTER to select | ESC to cancel"
-    # Read keyboard input
-    IFS= read -rsn1 key || true
-    case "$key" in
-        $'\x1b')
-            IFS= read -rsn2 -t 1 key || key=""
-            case "$key" in
-                "[A")
-                    if (( selected > 0 )); then
-                        selected=$((selected - 1))
-                    fi
-                    ;;
-                "[B")
-                    if (( selected < total - 1 )); then
-                        selected=$((selected + 1))
-                    fi
-                    ;;
-                "")
-                    echo
-                    echo " Installation aborted."
-                    echo
-                    echo " Installer has been cancelled."                        
-                    return 1
-                    ;;
-            esac
-            ;;
-        "")
-            break
-            ;;
-    esac
-done
-city="${cities[selected]}"
-# Save timezone
-timezone="$region/$city"
-clear
-echo " Configuration Region Successfully"
-clear
+
+    _lotim_select_list cities city || return 1
+
+    # Save timezone
+    timezone="$region/$city"
+    clear
+    echo " Configuration Region Successfully"
+    clear
 }
 
 install_lotim_loca () {
