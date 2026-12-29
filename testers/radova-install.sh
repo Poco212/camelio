@@ -20,7 +20,7 @@ stty -echo 2>/dev/null || true
 
 #---- finishing ----
 install_finish () {
-#install_show_header
+install_show_header
 echo " Radova Linux installation is complete!"
 echo " You can reboot your computer."
 echo
@@ -41,13 +41,13 @@ reboot
 
 #---- chroot ----
 install_chroot_grub_gene () {
-#install_show_header
+install_show_header
 echo "step 21"
 arch-chroot /mnt /bin/bash <<EOF
 mkinitcpio -P
 EOF
 clear
-#install_show_header
+install_show_header
 echo " Generate UKI Successfully"
 clear
 }
@@ -97,19 +97,19 @@ WIN_ENTRY
     rmdir /tmp/scan_efi 2>/dev/null || true
 
 clear
-#install_show_header
+install_show_header
 echo " Generate Bootloader Successfully"
 clear
 }
 
 install_chroot_boot () {
-#install_show_header
+install_show_header
 install_chroot_limi_inst
 install_chroot_grub_gene
 }
 
 install_chroot_mkin () {
-#install_show_header
+install_show_header
 echo "step 19"
 sed -i 's/^HOOKS=.*/HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont plymouth block encrypt filesystems fsck)/' /mnt/etc/mkinitcpio.conf
 mkdir -p /mnt/boot/EFI/Linux
@@ -139,7 +139,7 @@ rm -f /mnt/etc/mkinitcpio.d/linux.preset
 rm -f /mnt/boot/initramfs-linux-*
 
 clear
-#install_show_header
+install_show_header
 echo " HOOKS Setup Successfully"
 clear
 }
@@ -150,13 +150,13 @@ LUKS_UUID=$(blkid -s UUID -o value "$root")
 mkdir -p /mnt/etc/kernel
 echo "cryptdevice=UUID=${LUKS_UUID}:root root=/dev/mapper/root rootflags=subvol=@ rw plymouth.ignore-serial-consoles splash loglevel=3 rootfstype=btrfs" > /mnt/etc/kernel/cmdline
 clear
-#install_show_header
+install_show_header
 echo " Kernel Parameter Setup Successfully"
 clear
 }
 
 install_chroot_serv () {
-#install_show_header
+install_show_header
 echo "step 17"
 arch-chroot /mnt /bin/bash <<EOF
 systemctl enable sshd
@@ -174,7 +174,7 @@ systemctl disable systemd-networkd-wait-online.service
 systemctl mask systemd-networkd-wait-online.service 
 EOF
 clear
-#install_show_header
+install_show_header
 echo " Service Setup Successfully"
 clear
 }
@@ -195,7 +195,7 @@ sleep 3
 
 
 install_chroot_user () {
-#install_show_header
+install_show_header
 echo "step 15"
 sed -i 's|^SHELL=.*|SHELL=/usr/bin/zsh|' /mnt/etc/default/useradd
 arch-chroot /mnt /bin/bash <<EOF
@@ -209,33 +209,33 @@ usermod -aG wheel "$username"
 EOF
 arch-chroot /mnt chsh -s /usr/bin/zsh root
 clear
-#install_show_header
+install_show_header
 echo " Authentication Setup Successfully"
 clear
 }
 
 
 install_chroot_host () {
-#install_show_header
+install_show_header
 echo "step 14"
 arch-chroot /mnt /bin/bash <<EOF
 echo "$hostname" > /etc/hostname
 EOF
 clear
-#install_show_header
+install_show_header
 echo " Hostname Setup Successfully"
 clear
 }
 
 install_chroot_loca () {
-#install_show_header
+install_show_header
 echo "step 13"
 arch-chroot /mnt /bin/bash <<EOF
 sed -i "s/^#\($language UTF-8\)/\1/" /etc/locale.gen
 locale-gen
 EOF
 clear
-#install_show_header
+install_show_header
 echo " Locale Setup Successfully"
 clear
 }
@@ -250,13 +250,13 @@ timedatectl set-ntp true
 timedatectl set-timezone "$timezone"
 EOF
 clear
-#install_show_header
+install_show_header
 echo " Timezone Setup Successfully"
 clear
 }
 
 install_chroot () {
-#install_show_header
+install_show_header
 install_chroot_time
 install_chroot_loca
 install_chroot_host
@@ -312,7 +312,7 @@ clear
 
 
 install_config () {
-#install_show_header
+install_show_header
 install_config_clon
 install_config_fire 
 }
@@ -338,14 +338,14 @@ pacstrap -C /etc/pacman-offline.conf /mnt base base-devel wireless-regdb linux-r
     pipewire papers showtime gst-libav gst-plugins-bad gst-plugins-ugly pipewire-alsa polkit pipewire-jack gtk3 gtk4 pipewire-pulse brightnessctl fastfetch mkinitcpio firefox xdg-desktop-portal-gtk luciole \
     xdg-desktop-portal-gnome noctalia-greeter xwayland-satellite niri noctalia bluez plymouth zsh mpv zram-generator zsh-completions yay
 clear
-#install_show_header
+install_show_header
 echo " Packages Successfully"
 clear
 }
 
 
 install_package () {
-#install_show_header
+install_show_header
 install_package_proce
 }
 
@@ -359,7 +359,7 @@ if [[ -n "$bios_boot" ]]; then
     mount -o uid=0,gid=0,fmask=0077,dmask=0077 "$bios_boot" /mnt/boot
 fi
 clear
-#install_show_header
+install_show_header
 echo "Partitioning Successfully"
 clear
 }
@@ -377,7 +377,7 @@ mount -o "${BTRFS_OPTS},subvol=@temp" /dev/mapper/root /mnt/tmp
 }
 
 install_partisi_mount () {
-#install_show_header
+install_show_header
 install_partisi_prim_mounti
 install_partisi_boot_mounti
 
@@ -418,18 +418,18 @@ clear
 }
 
 install_partisi_format () {
-#install_show_header
+install_show_header
 install_partisi_prim_encrypt
-#install_show_header
+install_show_header
 install_partisi_boot_format
-#install_show_header
+install_show_header
 install_partisi_subv_setup
 }
 
 
 install_verif () {
 clear
-#install_show_header
+install_show_header
 echo " WARNING!"
 echo
 echo " The following action will delete the data on the selected partition:"
@@ -459,7 +459,7 @@ clear
 
 install_lotim_time () {
 clear
-#install_show_header
+install_show_header
 echo " Step 7"
 echo
 echo " Select your region:"
@@ -543,7 +543,7 @@ done
 region="${regions[selected]}"
     # Select City
     clear
-    #install_show_header
+    install_show_header
     echo " Step 6"
     echo
     echo " Region: $region"
@@ -629,7 +629,7 @@ clear
 
 install_lotim_loca () {
     clear
-    #install_show_header
+    install_show_header
     echo " Step 5"
     echo
     echo " Select your country:"
@@ -813,7 +813,7 @@ install_lotim_loca () {
 }
 
 install_lotim () {
-#install_show_header
+install_show_header
 install_lotim_loca
 install_lotim_time
 }
@@ -851,7 +851,7 @@ done
 
 install_auth_user () {
 clear
-#install_show_header
+install_show_header
 echo "Step 4"
 echo " User Identity & Credential:"
 read -p "  Insert Username: " username
@@ -955,7 +955,7 @@ boot_end=""
 table_type=""
 partition_number=""
 clear
-#install_show_header
+install_show_header
 echo " step 2"
 echo " Creating boot partition..."
 
@@ -1022,7 +1022,7 @@ boot_part_num=""
 boot_actual_end=""
 
 clear
-#install_show_header
+install_show_header
 echo " step 3"
 echo " Creating root partition..."
 
@@ -1104,7 +1104,7 @@ tput civis 2>/dev/null || true
 
 while true; do
     clear
-    #install_show_header
+    install_show_header
     echo " step 1"
     echo
     echo " Select free space:"
@@ -1198,7 +1198,7 @@ echo
 }
 
 install () {
-#install_show_header
+install_show_header
 install_partisi
 install_auth
 install_lotim
