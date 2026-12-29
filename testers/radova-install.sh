@@ -635,7 +635,7 @@ install_lotim_loca () {
     echo " Select your country:"
     echo
 
-    typeset -A locales=(
+    declare -A locales=(
         ["AE"]="ar_AE.UTF-8" ["AR"]="es_AR.UTF-8" ["AT"]="de_AT.UTF-8"
         ["AU"]="en_AU.UTF-8" ["BD"]="bn_BD.UTF-8" ["BE"]="nl_BE.UTF-8"
         ["BG"]="bg_BG.UTF-8" ["BR"]="pt_BR.UTF-8" ["BY"]="be_BY.UTF-8"
@@ -664,60 +664,60 @@ install_lotim_loca () {
         ["VE"]="es_VE.UTF-8" ["VN"]="vi_VN.UTF-8" ["ZA"]="en_ZA.UTF-8"
     )
 
-    local -a all_countries filtered
-    all_countries=("${(ok)locales[@]}")
-
+    local all_countries=()
+    local filtered=()
     local search=""
     local search_mode=0   # 0 = Normal Mode, 1 = Search Mode
     local c loc q
-    local selected=1      # Index Zsh mulai dari 1
+    local selected=0
     local total=0
-    local start=1
+    local start=0
     local end=0
     local visible=12
     local key seq
     local i rendered
 
+    mapfile -t all_countries < <(
+        printf '%s\n' "${!locales[@]}" | sort
+    )
+
     printf '\033[s'
 
     while true; do
-        # Filter daftar berdasarkan search query (case-insensitive)
         filtered=()
-        q="${search:l}"
+        q="${search,,}"
         for c in "${all_countries[@]}"; do
             loc="${locales[$c]}"
-            if [[ -z "$q" || "${c:l}" == *"$q"* || "${loc:l}" == *"$q"* ]]; then
+            if [[ -z "$q" || "${c,,}" == *"$q"* || "${loc,,}" == *"$q"* ]]; then
                 filtered+=("$c")
             fi
         done
 
         total=${#filtered[@]}
 
-        # Pastikan index selected dan start tetap valid (1-based)
         if (( total == 0 )); then
             selected=0
-            start=1
+            start=0
             end=0
         else
-            if (( selected < 1 )); then selected=1; fi
-            if (( selected > total )); then selected=$total; fi
+            if (( selected < 0 )); then selected=0; fi
+            if (( selected >= total )); then selected=$((total - 1)); fi
             if (( selected < start )); then
                 start=$selected
             elif (( selected >= start + visible )); then
                 start=$((selected - visible + 1))
             fi
-            end=$((start + visible - 1))
+            end=$((start + visible))
             if (( end > total )); then end=$total; fi
         fi
 
-        # Display menu
         printf '\033[u\033[J'
 
         if (( total == 0 )); then
             echo "    (No matching country/locale)"
             for ((i=1; i<visible; i++)); do echo; done
         else
-            for ((i=start; i<=end; i++)); do
+            for ((i=start; i<end; i++)); do
                 c="${filtered[i]}"
                 if (( i == selected )); then
                     printf "  \033[7m > %-4s %s \033[0m\n" "$c" "${locales[$c]}"
@@ -725,13 +725,11 @@ install_lotim_loca () {
                     printf "    %-4s %s\n" "$c" "${locales[$c]}"
                 fi
             done
-            # Padding agar tinggi menu tetap 12 baris
-            rendered=$((end - start + 1))
+            rendered=$((end - start))
             for ((i=rendered; i<visible; i++)); do echo; done
         fi
 
         echo
-        # Baris Search ala Neovim / Vim
         if (( search_mode == 1 )); then
             printf "  /%s_\n" "$search"
             echo
@@ -746,45 +744,43 @@ install_lotim_loca () {
             echo "  Use ↑/↓ or j/k to navigate | '/' to search | ENTER to select | ESC to cancel"
         fi
 
-        IFS= read -rsk1 key || true
+        IFS= read -rsn1 key || true
 
         if (( search_mode == 1 )); then
-            # === SEARCH MODE ===
             case "$key" in
                 $'\x1b')
-                    IFS= read -rsk2 -t 0.1 seq || seq=""
+                    IFS= read -rsn2 -t 0.1 seq || seq=""
                     case "$seq" in
-                        "[A") if (( selected > 1 )); then ((selected--)); fi ;;
-                        "[B") if (( selected < total )); then ((selected++)); fi ;;
+                        "[A") if (( selected > 0 )); then ((selected--)); fi ;;
+                        "[B") if (( selected < total - 1 )); then ((selected++)); fi ;;
                         "")   search_mode=0 ;;
                     esac
                     ;;
-                $'\n'|$'\r')
+                "")
                     search_mode=0
                     ;;
                 $'\x7f'|$'\b')
                     if [[ -n "$search" ]]; then
                         search="${search%?}"
-                        selected=1
-                        start=1
+                        selected=0
+                        start=0
                     fi
                     ;;
                 *)
-                    if [[ "$key" == [[:print:]] ]]; then
+                    if [[ "$key" =~ ^[[:print:]]$ ]]; then
                         search+="$key"
-                        selected=1
-                        start=1
+                        selected=0
+                        start=0
                     fi
                     ;;
             esac
         else
-            # === NORMAL MODE ===
             case "$key" in
                 $'\x1b')
-                    IFS= read -rsk2 -t 0.1 seq || seq=""
+                    IFS= read -rsn2 -t 0.1 seq || seq=""
                     case "$seq" in
-                        "[A") if (( selected > 1 )); then ((selected--)); fi ;;
-                        "[B") if (( selected < total )); then ((selected++)); fi ;;
+                        "[A") if (( selected > 0 )); then ((selected--)); fi ;;
+                        "[B") if (( selected < total - 1 )); then ((selected++)); fi ;;
                         "")
                             echo
                             echo " Installation aborted."
@@ -794,15 +790,15 @@ install_lotim_loca () {
                             ;;
                     esac
                     ;;
-                "j") if (( selected < total )); then ((selected++)); fi ;;
-                "k") if (( selected > 1 )); then ((selected--)); fi ;;
+                "j") if (( selected < total - 1 )); then ((selected++)); fi ;;
+                "k") if (( selected > 0 )); then ((selected--)); fi ;;
                 "/") search_mode=1 ;;
                 "c")
                     search=""
-                    selected=1
-                    start=1
+                    selected=0
+                    start=0
                     ;;
-                $'\n'|$'\r')
+                "")
                     if (( total > 0 )); then
                         break
                     fi
