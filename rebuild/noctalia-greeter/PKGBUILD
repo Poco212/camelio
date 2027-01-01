@@ -62,8 +62,8 @@ source=(
 sha256sums=('SKIP'
             'e342d42c2b934e8a4ca33e471291aa74cfb9262b4500ee2133f4af79ceca6541'
             'e6ebb39fb2f508c83ae224b3398c06c9689a6bc30a3a43036c4ece8235880326'
-            '43d8981769ef50c138f0c37a9ccdcb46f18e4f25ebc808ebe53ea54729d8cbbb'
-            '6b533e08653a804e586d7af674dfbf53d72dea2b2b04bdb9dfdbd4d232d50ad7')
+            'a0ebe72c04c9b021b22e3e2e721b359d9518ff47fd9f479aede1676a9b5f2f15'
+            '16a3a200dddfb7450269a1b35d5ba8d3ad5254c43084adad22ffe0c07ba66242')
 
 pkgver() {
   cd "${srcdir}/noctalia-greeter"

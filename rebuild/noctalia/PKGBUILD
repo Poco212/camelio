@@ -100,6 +100,7 @@ source=(
     "${_configs[@]}"
     "${_wallpaper[@]}"
     "icon.png"
+    "Radova.json"
 )
 
 sha256sums=('8d637d4e053f56fc20a5373b219bf11006740b6b55fbeb85874fc69a41ede956'
@@ -118,7 +119,8 @@ sha256sums=('8d637d4e053f56fc20a5373b219bf11006740b6b55fbeb85874fc69a41ede956'
             '5004520267ac7e7dea85a614276d946ff86aeaa7c20346f1114a3c76942d15a7'
             '1a1988433af6f7de77eafd219e0f6d010ac09017c369876807427f0b158205a6'
             '9c7a2e6ec2d811152651bd70095c05ce14aeb7de8fc429813c1b870ad9a0fd74'
-            'd025aa7c47e4c65c701684700e77d69f7367d3cc9ed2b081fe11162ab3909229')
+            'd025aa7c47e4c65c701684700e77d69f7367d3cc9ed2b081fe11162ab3909229'
+            'a42b1c854070f2de72b5e866fc9b99e1595b50890208b8fa99d8bbc0ee9e543e')
 
 validpgpkeys=(
     5ED4FA03AA76CA17D2D50CEC19AE90196D0BA986
@@ -248,4 +250,6 @@ package() {
             "${srcdir}/${wlp}" \
             "${pkgdir}/usr/share/noctalia/wallpapers/${wlp}"
     done
+
+    install -Dm644 "${srcdir}/Radova.json" "${pkgdir}/etc/skel/.config/noctalia/palettes/Radova.json"
 }
