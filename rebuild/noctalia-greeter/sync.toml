@@ -8,5 +8,23 @@
 path = "/usr/share/noctalia-greeter/radova-wallpaper-greeter.png"
 fill_mode = "crop"
 
+    [appearance.palette]
+    error = "#F2B8A8"
+    hover = "#40312D"
+    on_error = "#32130D"
+    on_hover = "#FFF5F0"
+    on_primary = "#FFFFFF"
+    on_secondary = "#251513"
+    on_surface = "#F4EEEA"
+    on_surface_variant = "#D8CBC5"
+    on_tertiary = "#17211B"
+    outline = "#71615B"
+    primary = "#A94D43"
+    secondary = "#D9AAA0"
+    shadow = "#100D0C"
+    surface = "#181615"
+    surface_variant = "#292321"
+    tertiary = "#A9BBAA"
+
 [session]
 last = "Niri"
