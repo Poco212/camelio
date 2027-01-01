@@ -159,19 +159,22 @@ install_chroot_serv () {
 install_show_header
 echo "step 17"
 arch-chroot /mnt /bin/bash <<EOF
-systemctl enable sshd
 systemctl enable systemd-oomd
 systemctl enable firewalld
 systemctl enable NetworkManager
 systemctl enable iwd
 systemctl enable polkit
 systemctl enable greetd.service
-systemctl enable bluetooth.service
 systemctl enable --global pipewire-pulse
 systemctl enable --global xdg-desktop-portal
 systemctl disable wpa_supplicant.service
 systemctl disable systemd-networkd-wait-online.service
-systemctl mask systemd-networkd-wait-online.service 
+systemctl disable NetworkManager-dispatcher.service
+systemctl mask systemd-binfmt.service
+systemctl mask systemd-tpm2-setup.service
+systemctl mask systemd-pcrphase.service
+systemctl mask systemd-pcrphase-sysinit.service
+systemctl mask systemd-pcrphase-initrd.service 
 EOF
 clear
 install_show_header
