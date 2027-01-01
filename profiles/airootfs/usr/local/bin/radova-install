@@ -148,7 +148,7 @@ install_chroot_encr () {
 echo "step 18"
 LUKS_UUID=$(blkid -s UUID -o value "$root")
 mkdir -p /mnt/etc/kernel
-echo "cryptdevice=UUID=${LUKS_UUID}:root root=/dev/mapper/root rootflags=subvol=@ rw plymouth.ignore-serial-consoles splash loglevel=3 rootfstype=btrfs" > /mnt/etc/kernel/cmdline
+echo "cryptdevice=UUID=${LUKS_UUID}:root root=/dev/mapper/root rootflags=subvol=@ rw plymouth.ignore-serial-consoles splash loglevel=3 systemd.tpm2_wait=0 rootfstype=btrfs" > /mnt/etc/kernel/cmdline
 clear
 install_show_header
 echo " Kernel Parameter Setup Successfully"
@@ -369,7 +369,7 @@ clear
 
 install_partisi_prim_mounti () {
 echo "Step 9"
-BTRFS_OPTS="noatime,compress=zstd:3,space_cache=v2,discard=async"
+BTRFS_OPTS="noatime,compress=zstd:1,space_cache=v2,discard=async"
 mount -o "${BTRFS_OPTS},subvol=@" /dev/mapper/root /mnt
 mkdir -p /mnt/{home,var/log,tmp}
 
